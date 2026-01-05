@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrickEye Pro – AI Biomechanics Dashboard</title>
+
+<style>
+:root{
+    --green:#39ff14;
+    --red:#ff073a;
+    --blue:#00f3ff;
+    --bg:#0a0a0a;
+    --card:#141414;
+    --border:#333;
+    --text:#e0e0e0;
+}
+
+body{
+    margin:0;
+    padding:20px;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI',Roboto,Arial,sans-serif;
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+.header h1{margin:0;font-size:1.9rem;}
+.highlight{color:var(--green);}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:25px;
+    max-width:1600px;
+    margin:auto;
+}
+
+/* CARD */
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+    transition:.2s;
+}
+.card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 15px 40px rgba(0,0,0,.7);
+}
+
+h3{
+    margin-top:0;
+    font-size:1rem;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    border-bottom:1px solid #333;
+    padding-bottom:8px;
+}
+
+/* AI VERDICT */
+#ai-verdict{
+    border-left:6px solid var(--green);
+    margin-bottom:20px;
+}
+#verdict-text{color:#ccc;font-size:1rem;}
+
+/* VIDEO */
+video{
+    width:100%;
+    border-radius:10px;
+    border:2px solid #333;
+}
+
+/* TIMELINE */
+.timeline{
+    display:flex;
+    justify-content:space-between;
+    background:#000;
+    padding:15px;
+    border-radius:50px;
+    margin-top:15px;
+    position:relative;
+}
+.timeline::before{
+    content:'';
+    position:absolute;
+    top:50%;
+    left:30px;
+    right:30px;
+    height:2px;
+    background:#333;
+}
+.ball{
+    width:40px;height:40px;
+    border-radius:50%;
+    background:#222;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    font-weight:bold;
+    border:2px solid #444;
+    z-index:1;
+}
+.ball.active{
+    background:var(--green);
+    color:#000;
+    box-shadow:0 0 15px var(--green);
+}
+.ball.bad{
+    background:var(--red);
+    color:#fff;
+    box-shadow:0 0 15px var(--red);
+}
+
+/* METRICS */
+.metrics{display:flex;gap:10px;}
+.metric{
+    flex:1;
+    background:#1a1a1a;
+    padding:15px;
+    border-radius:8px;
+    text-align:center;
+}
+.metric .val{font-size:1.8rem;font-weight:800;}
+.metric .lbl{
+    font-size:.75rem;
+    color:#888;
+    text-transform:uppercase;
+}
+
+/* REPORT */
+.report{
+    margin-top:15px;
+    background:#181818;
+    padding:15px;
+    border-radius:8px;
+    border-left:4px solid var(--blue);
+}
+.report-title{color:var(--blue);font-weight:bold;}
+
+/* DRILL */
+#drill-box{
+    display:none;
+    margin-top:15px;
+    background:rgba(255,7,58,.1);
+    border:1px solid var(--red);
+    padding:15px;
+    border-radius:8px;
+}
+
+/* WAGON */
+.wagon{
+    position:relative;
+    padding-top:100%;
+    border-radius:50%;
+    background:radial-gradient(circle,#2d4a2d 60%,#1e1e1e 70%);
+    border:4px solid #fff;
+}
+svg{position:absolute;inset:0;}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:.85rem;}
+th,td{padding:8px;border-bottom:1px solid #333;text-align:left;}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div>
+        <h1>🏏 CrickEye <span class="highlight">Pro</span></h1>
+        <small style="color:#666;">SESSION #OVER-001 | PLAYER: USER</small>
+    </div>
+    <div style="text-align:right">
+        <small>AI STATUS</small>
+        <div style="color:var(--green);font-weight:bold;">● ONLINE & TRACKING</div>
+    </div>
+</div>
+
+<!-- AI VERDICT -->
+<div id="ai-verdict" class="card">
+    <h3>🤖 AI Performance Verdict</h3>
+    <p id="verdict-text">Analyzing performance...</p>
+</div>
+
+<div class="grid">
+
+<!-- LEFT -->
+<div>
+
+<div class="card">
+    <video controls muted playsinline>
+        <source src="OUTPUT.mp4" type="video/mp4">
+    </video>
+
+    <div class="timeline">
+        <div class="ball" onclick="loadBall(0)">1</div>
+        <div class="ball" onclick="loadBall(1)">2</div>
+        <div class="ball" onclick="loadBall(2)">3</div>
+        <div class="ball" onclick="loadBall(3)">4</div>
+        <div class="ball" onclick="loadBall(4)">5</div>
+        <div class="ball" onclick="loadBall(5)">6</div>
+    </div>
+</div>
+
+<div class="card">
+<h3>🧬 Biomechanical Breakdown</h3>
+
+<div class="metrics">
+    <div class="metric"><div id="timing" class="val"></div><div class="lbl">Timing</div></div>
+    <div class="metric"><div id="middling" class="val"></div><div class="lbl">Middling</div></div>
+    <div class="metric"><div id="impact" class="val"></div><div class="lbl">Impact</div></div>
+    <div class="metric"><div id="backlift" class="val"></div><div class="lbl">Backlift</div></div>
+</div>
+
+<div class="report">
+    <div class="report-title">WEIGHT TRANSFER & FOOTWORK</div>
+    <p id="weight"></p>
+</div>
+
+<div class="report">
+    <div class="report-title">HEAD STABILITY</div>
+    <p id="head"></p>
+</div>
+
+<div id="drill-box">
+    <strong>Coach Insight:</strong>
+    <span id="drill"></span>
+</div>
+
+</div>
+</div>
+
+<!-- RIGHT -->
+<div>
+
+<div class="card">
+<h3>🏟 Shot Map</h3>
+<div class="wagon">
+<svg viewBox="0 0 200 200">
+<rect x="90" y="60" width="20" height="80" fill="#d2b48c"/>
+<circle cx="100" cy="140" r="4" fill="red"/>
+<g id="wagon-lines"></g>
+</svg>
+</div>
+</div>
+
+<div class="card">
+<h3>📊 Over Summary</h3>
+<div id="rating" style="text-align:center;font-size:1.5rem;margin-bottom:10px;"></div>
+<table>
+<thead>
+<tr><th>Shot</th><th>Count</th><th>Avg Timing</th></tr>
+</thead>
+<tbody id="summary"></tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<script>
+const data=[
+{t:"Straight Drive",r:"good",ti:94,mi:96,ia:178,bl:135,w:"Excellent front knee flexion enabling full power transfer.",h:"Very stable head position.",a:180,c:"#39ff14"},
+{t:"Pull Shot",r:"bad",ti:72,mi:65,ia:290,bl:110,w:"Late weight shift observed.",h:"Head drift detected.",d:"Footwork alignment drill",a:300,c:"#ff073a"},
+{t:"Pull Shot",r:"good",ti:89,mi:88,ia:280,bl:140,w:"Strong back-foot base.",h:"Eyes level at impact.",a:285,c:"#ff073a"},
+{t:"Straight Drive",r:"ok",ti:85,mi:80,ia:175,bl:125,w:"Stride slightly short.",h:"Minor head dip.",d:"Stride length drill",a:170,c:"#39ff14"},
+{t:"Straight Drive",r:"perfect",ti:99,mi:98,ia:180,bl:150,w:"Textbook biomechanics.",h:"Elite stability.",a:185,c:"#39ff14"},
+{t:"Pull Shot",r:"bad",ti:55,mi:40,ia:310,bl:105,w:"Upper-body dominant.",h:"Eyes off ball.",d:"Top-hand isolation drill",a:315,c:"#ff073a"}
+];
+
+function loadBall(i){
+const d=data[i];
+document.querySelectorAll('.ball').forEach((b,j)=>{
+b.className='ball'+(j===i?(d.r==='bad'?' bad':' active'):'');
+});
+timing.textContent=d.ti+'%';
+middling.textContent=d.mi+'%';
+impact.textContent=d.ia+'°';
+backlift.textContent=d.bl+'°';
+weight.textContent=d.w;
+head.textContent=d.h;
+if(d.d){drill_box.style.display='block';drill.textContent=d.d;}
+else{drill_box.style.display='none';}
+}
+
+function drawWagon(){
+const g=document.getElementById("wagon-lines");
+let html="";
+data.forEach(b=>{
+const r=60;
+const rad=(b.a-90)*Math.PI/180;
+const x=100+r*Math.cos(rad);
+const y=140+r*Math.sin(rad);
+html+=`<line x1="100" y1="140" x2="${x}" y2="${y}" stroke="${b.c}" stroke-width="2" opacity="0.8"/>`;
+html+=`<circle cx="${x}" cy="${y}" r="3" fill="${b.c}"/>`;
+});
+g.innerHTML=html;
+}
+
+function renderSummary(){
+const stats={};
+data.forEach(b=>{
+if(!stats[b.t])stats[b.t]=[];
+stats[b.t].push(b);
+});
+let html="";
+for(let s in stats){
+const arr=stats[s];
+const avg=Math.round(arr.reduce((a,b)=>a+b.ti,0)/arr.length);
+html+=`<tr><td>${s}</td><td>${arr.length}</td><td>${avg}%</td></tr>`;
+}
+summary.innerHTML=html;
+}
+
+function evaluateOver(){
+const good=data.filter(b=>b.r!=="bad").length;
+const avg=Math.round(data.reduce((a,b)=>a+b.ti,0)/data.length);
+let text,color;
+if(good>=4&&avg>=85){
+text="Strong overall performance. The player demonstrates solid biomechanics, good timing consistency, and clear shot intent.";
+color="var(--green)";
+}else if(good>=3){
+text="Mixed performance. Fundamental technique is present, but consistency requires refinement.";
+color="var(--blue)";
+}else{
+text="Developmental phase detected. Structured corrective drills recommended.";
+color="var(--red)";
+}
+document.getElementById("verdict-text").innerText=text;
+document.getElementById("ai-verdict").style.borderLeft=`6px solid ${color}`;
+rating.textContent="OVER RATING: "+(good>=5?"🌟🌟🌟🌟🌟":good>=4?"🌟🌟🌟🌟":"🌟🌟🌟");
+}
+
+function init(){
+drawWagon();
+renderSummary();
+evaluateOver();
+const best=data.reduce((a,b)=>b.ti>a.ti?b:a);
+loadBall(data.indexOf(best));
+}
+init();
+</script>
+
+</body>
+</html>
