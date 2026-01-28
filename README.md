@@ -3,7 +3,7 @@
 CrickEye Pro is an interactive frontend dashboard designed to **classify cricket shots, analyze batting biomechanics, and compare player performance against ideal reference metrics**.  
 The system demonstrates how AI-driven insights can be visualized effectively for **sports performance analysis and coaching applications**.
 
-🔗 **Live Demo**: https://Sukriti77.github.io/crickeye-dashboard/
+🔗 **Live Demo**: https://sukriti77.github.io/CrickEye/
 
 ---
 
